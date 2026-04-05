@@ -1,103 +1,141 @@
-# EmojiPrediction
-Emoji Predection is Neural network based AI on python,  it can perform emoji prediction by taking picture and  analyse them with emotion and then predict emoji  according to emotion analyse by program.
+# Emoji Prediction
 
-# Requirement
-absl-py==1.0.0
-astunparse==1.6.3
-autopep8==1.6.0
-backcall==0.2.0
-cachetools==4.2.4
-certifi==2021.10.8
-charset-normalizer==2.0.8
-colorama==0.4.4
-cycler==0.11.0
-debugpy==1.5.1
-decorator==5.1.0
-emoji==1.6.1
-entrypoints==0.3
-flatbuffers==2.0
-fonttools==4.28.2
-gast==0.4.0
-google-auth==2.3.3
-google-auth-oauthlib==0.4.6
-google-pasta==0.2.0
-grpcio==1.42.0
-h5py==3.6.0
-idna==3.3
-importlib-metadata==4.8.2
-ipykernel==6.5.1
-ipython==7.30.0
-jedi==0.18.1
-joblib==1.1.0
-jupyter-client==7.1.0
-jupyter-core==4.9.1
-keras==2.7.0
-Keras-Preprocessing==1.1.2
-kiwisolver==1.3.2
-libclang==12.0.0
-Markdown==3.3.6
-matplotlib==3.5.0
-matplotlib-inline==0.1.3
-nest-asyncio==1.5.1
-numpy==1.21.4
-oauthlib==3.1.1
-opencv-contrib-python==4.5.4.60
-opt-einsum==3.3.0
-packaging==21.3
-pandas==1.3.4
-parso==0.8.2
-pickleshare==0.7.5
-Pillow==8.4.0
-prompt-toolkit==3.0.23
-protobuf==3.19.1
-pyasn1==0.4.8
-pyasn1-modules==0.2.8
-pycodestyle==2.8.0
-Pygments==2.10.0
-pyparsing==3.0.6
-python-dateutil==2.8.2
-pytz==2021.3
-pywin32==302
-pyzmq==22.3.0
-requests==2.26.0
-requests-oauthlib==1.3.0
-rsa==4.8
-scikit-learn==1.0.1
-scikit-plot==0.3.7
-scipy==1.7.3
-seaborn==0.11.2
-setuptools-scm==6.3.2
-six==1.16.0
-tensorboard==2.7.0
-tensorboard-data-server==0.6.1
-tensorboard-plugin-wit==1.8.0
-tensorflow-estimator==2.7.0
-tensorflow-gpu==2.7.0
-tensorflow-io-gcs-filesystem==0.22.0
-termcolor==1.1.0
-threadpoolctl==3.0.0
-toml==0.10.2
-tomli==1.2.2
-tornado==6.1
-traitlets==5.1.1
-typing-extensions==4.0.0
-urllib3==1.26.7
-wcwidth==0.2.5
-Werkzeug==2.0.2
-wrapt==1.13.3
-zipp==3.6.0
+A CNN trained on facial expression data that classifies a face image into one of three emotion categories — happiness, sadness, or neutral — and maps the result to a corresponding emoji. The model runs in real time through a webcam feed using OpenCV. This project covers the full pipeline from raw pixel data to live inference.
 
+---
 
-# Presentation
-<img src = "https://github.com/anmolrk/EmojiPrediction/blob/main/PPT%20PIC/ML_project/Slide1.JPG">
-<img src = "https://github.com/anmolrk/EmojiPrediction/blob/main/PPT%20PIC/ML_project/Slide2.JPG">
-<img src = "https://github.com/anmolrk/EmojiPrediction/blob/main/PPT%20PIC/ML_project/Slide3.JPG">
-<img src = "https://github.com/anmolrk/EmojiPrediction/blob/main/PPT%20PIC/ML_project/Slide4.JPG">
-<img src = "https://github.com/anmolrk/EmojiPrediction/blob/main/PPT%20PIC/ML_project/Slide5.JPG">
-<img src = "https://github.com/anmolrk/EmojiPrediction/blob/main/PPT%20PIC/ML_project/Slide6.JPG">
-<img src = "https://github.com/anmolrk/EmojiPrediction/blob/main/PPT%20PIC/ML_project/Slide7.JPG">
-<img src = "https://github.com/anmolrk/EmojiPrediction/blob/main/PPT%20PIC/ML_project/Slide8.JPG">
-<img src = "https://github.com/anmolrk/EmojiPrediction/blob/main/PPT%20PIC/ML_project/Slide9.JPG">
-<img src = "https://github.com/anmolrk/EmojiPrediction/blob/main/PPT%20PIC/ML_project/Slide10.JPG">
-<img src = "https://github.com/anmolrk/EmojiPrediction/blob/main/PPT%20PIC/ML_project/Slide11.JPG">
-<img src = "https://github.com/anmolrk/EmojiPrediction/blob/main/PPT%20PIC/ML_project/Slide12.JPG">
+## Motivation
+
+Facial expression recognition is a well-studied problem, but most implementations stop at a classification output. The gap this project addresses is the step between a predicted label and something a user can actually see: an emoji that reflects the detected emotion. Beyond the interface, the more interesting engineering problem is building a model that generalises well enough to run on live webcam input when it was trained on a relatively small, acted-expression dataset. The constraints imposed by that gap — low resolution, class imbalance, distribution shift between training data and real-world faces — are the actual problems this project engages with.
+
+---
+
+## How It Works
+
+The model is a Sequential CNN trained on the FER2013 dataset (48×48 grayscale pixel CSVs). The dataset contains 7 emotion classes; 4 were dropped (angry, disgust, fear, surprise) due to severe class imbalance — disgust has roughly 600 samples versus happiness at ~8,989. Retaining only happiness, sadness, and neutral produced a more tractable 3-class problem with ~19,137 training images and a mild 1.5:1 class ratio, preserved across splits via stratified sampling.
+
+**Architecture decisions:**
+
+The CNN uses three conv blocks with doubling filter sizes (64 → 128 → 256), `kernel_size=(5,5)` in the first and third blocks and `(3,3)` in the second. The choice of 5×5 kernels in the first layer is deliberate — at the 48×48 input scale, larger kernels are needed to capture coarse facial structure (mouth width, face boundary) before spatial resolution is reduced. BatchNormalization follows each Conv2D layer to stabilise the internal covariate shift across the wide filter count range. Dropout rates escalate progressively (0.4 on conv blocks → 0.6 on the dense layer) to apply the strongest regularisation at the point of highest parameter density.
+
+The model is compiled with Adam at `lr=0.0001` and categorical cross-entropy loss. `to_categorical` one-hot encodes the labels to match. Two callbacks run during training: `EarlyStopping(patience=7, restore_best_weights=True)` and `ReduceLROnPlateau(factor=0.5, patience=7)`. Both share the same patience, which means the LR reduction and early stop can fire in the same epoch — staggering the values (e.g., 5 and 10) would allow LR reduction to act before stopping is triggered.
+
+**Why not a pretrained backbone:** FER2013 images are grayscale at 48×48. ImageNet-pretrained models (ResNet, EfficientNet) expect 3-channel RGB input at higher resolution. Adapting the first layer is possible but the low-level ImageNet features (colour gradients, natural textures) do not transfer meaningfully to monochrome 48×48 face patches. Training from scratch on FER2013 avoids this domain mismatch.
+
+**Model Architecture**
+
+The diagram below shows the full layer stack with input/output dimensions at each stage. The spatial resolution shrinks from 48×48 → 20×20 → 8×8 → 1×1 through three MaxPooling steps, while the filter depth grows 1 → 64 → 128 → 256, converging to a 256-dimensional feature vector before the final 3-class softmax.
+
+<img src="https://github.com/anmolrk/EmojiPrediction/blob/main/PPT%20PIC/ML_project/Slide6.JPG">
+
+---
+
+## Project Structure
+
+```
+EmojiPrediction/
+├── data_process_model.ipynb # Full training pipeline: data loading, preprocessing, model definition, training, evaluation
+├── project_em_predict.py # Real-time inference: webcam capture, face detection, emoji display via tkinter
+├── final_trained_model.h5 # Saved model weights
+├── requirements.txt # Python dependencies
+├── images_f/ # Sample test images used in the notebook
+├── Alternate_Models/ # Earlier model checkpoints with different class configs and architectures
+└── PPT PIC/ # Presentation slides from the original project submission
+```
+
+---
+
+## Setup and Installation
+
+**Python version:** 3.8 (trained with TensorFlow 2.7 on GPU)
+
+**Install dependencies:**
+```bash
+pip install -r requirements.txt
+```
+
+**To run the notebook** (training and evaluation):
+```bash
+jupyter notebook data_process_model.ipynb
+```
+Note: `fer2013.csv` is required but not included in the repository due to file size. Download it from [Kaggle](https://www.kaggle.com/gauravsharma99/facial-emotion-recognition/data) and place it in the project root.
+
+**To run real-time prediction:**
+```bash
+python project_em_predict.py
+```
+Press `SPACE` to capture a frame and run prediction. Press `ESC` to exit.
+
+A webcam is required. The script will open a window showing the live feed.
+
+---
+
+## Results
+
+- **Validation accuracy:** 76.49%
+- **Training accuracy at final epoch:** ~89.98%
+- **Training stopped at:** epoch 37 (best weights from epoch 30 restored)
+- **Test set size:** 2,127 images (10% stratified split)
+
+Per-class correct predictions on the test set:
+- Happiness (class 0): 779 correct
+- Sadness (class 1): 388 correct
+- Neutral (class 2): 460 correct
+
+The ~14 percentage point gap between training and validation accuracy indicates overfitting. The model generalises reasonably for happiness but performs weaker on sadness, which is also the class with the fewest training examples.
+
+**Training Curves**
+
+Validation loss plateaus around epoch 15 while training loss continues to fall — the classic signature of overfitting in the absence of data augmentation. `EarlyStopping` halts training at epoch 37 and restores weights from epoch 30.
+
+<img src="https://github.com/anmolrk/EmojiPrediction/blob/main/PPT%20PIC/ML_project/Slide8.JPG">
+
+**Confusion Matrix**
+
+Rows are true labels, columns are predicted labels (0 = Happiness, 1 = Sadness, 2 = Neutral). The highest off-diagonal count is sadness predicted as neutral (168 samples), consistent with the resolution constraint — subtle sadness cues are only a few pixels wide at 48×48.
+
+<img src="https://github.com/anmolrk/EmojiPrediction/blob/main/PPT%20PIC/ML_project/Slide9.JPG">
+
+---
+
+## Known Issue: Inference Pipeline Mismatch
+
+The training notebook preprocesses every image as a pre-cropped 48×48 face patch. The inference script (`project_em_predict.py`) captures the full webcam frame and passes it directly to `load_and_prepare_image`, which resizes the entire frame — background, shoulders, and all — down to 48×48 before prediction. There is no face detection or ROI crop in the inference path.
+
+This means the model never actually receives a face at inference time. It receives a thumbnail of the entire scene. The reported 76.49% test accuracy was computed on correctly cropped face patches; that number does not apply to the current inference script. This is the primary reason live demo results are noticeably weaker than training metrics suggest.
+
+The fix is a single `detectMultiScale` call before prediction: crop the detected face ROI, resize to 48×48, then predict. Without it, accuracy metrics and live behaviour measure different things entirely.
+
+---
+
+## Limitations
+
+- **Test set is not fully held out.** `EarlyStopping` and `ReduceLROnPlateau` both monitor `val_accuracy` on the same split used for final evaluation. Training decisions (when to stop, when to reduce LR) were influenced by this split throughout training. The reported 76.49% is an optimistic estimate; a proper three-way split or cross-validation is required for a valid generalisation estimate.
+- **FER2013 has significant label noise.** The dataset was collected via web scraping and crowd-sourcing with estimated ~20% label noise. The model is fitting a noisy proxy for emotion — the practical ceiling on valid accuracy is lower than the dataset split implies.
+- **Sadness/neutral confusion is the dominant failure mode.** At 48×48 grayscale, the discriminating features between sadness and neutral — subtle lip depression, slightly lowered brow — are only a few pixels wide. The confusion matrix confirms sadness (recall ~64%) as the weakest class, not because of class imbalance alone but because of the resolution constraint.
+- **No confidence thresholding.** The model always produces a prediction regardless of softmax entropy. A blank wall, a sideways face, or a picture of a dog all receive a happy/sad/neutral label silently.
+- **No data augmentation.** The ~14 percentage point gap between training accuracy (89.98%) and validation accuracy (75.46%) is directly attributable to the absence of augmentation. Horizontal flips and brightness jitter would double effective dataset size and directly address the lighting variation in real webcam environments.
+
+---
+
+## What I Would Do Differently
+
+**Fix the inference pipeline first.** Adding the missing face detection step before model prediction is the highest-priority change — it closes the gap between what the accuracy metric measures and what the live script actually does. No model improvement matters until the preprocessing at inference matches the preprocessing at training.
+
+**Three-way split.** Separate the validation set used by callbacks from the test set used for final evaluation. The current setup uses one split for both. This is a methodological error that cannot be corrected post-hoc without retraining.
+
+**Add data augmentation.** The ~14pp train/val gap traces directly to overfitting on static training images. `RandomFlip('horizontal')`, `RandomBrightness(0.2)`, and `RandomRotation(0.1)` as preprocessing layers inside the model would reduce this gap without changing any other architectural decision. Horizontal flip is particularly cheap — it doubles effective dataset size with a single line of code.
+
+**Stagger callback patience.** With both `EarlyStopping` and `ReduceLROnPlateau` set to `patience=7`, both can fire in the same epoch, preventing LR reduction from having any effect before training stops. Setting `ReduceLROnPlateau(patience=4)` and `EarlyStopping(patience=9)` ensures LR reduction acts first.
+
+**Add a confidence gate.** Only display an emoji when `max(softmax_output) > 0.60`. Below this threshold, display a neutral indicator or nothing. This makes uncertainty visible to the user instead of emitting a silent wrong prediction.
+
+---
+
+## References
+
+- **Dataset:** FER2013 — [Kaggle / Gaurav Sharma](https://www.kaggle.com/gauravsharma99/facial-emotion-recognition/data)
+- **Base architecture reference:** [Kaggle notebook by gauravsharma99](https://www.kaggle.com/gauravsharma99/facial-emotion-recognition) — adapted with modifications
+- **CNN layer visualisation:** [CNN Explainer, Polo Club of Data Science](https://poloclub.github.io/cnn-explainer/)
+- **TensorFlow / Keras:** Abadi et al., TensorFlow: Large-Scale Machine Learning on Heterogeneous Systems, 2015
+- **OpenCV:** Bradski, G. (2000). The OpenCV Library. Dr. Dobb's Journal of Software Tools

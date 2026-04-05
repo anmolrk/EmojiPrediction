@@ -1,0 +1,18 @@
+# Python 3.8 — trained with TensorFlow 2.7 on GPU
+# Install: pip install -r requirements.txt
+
+# Core ML
+tensorflow-gpu==2.7.0 # use tensorflow==2.7.0 if no GPU
+numpy==1.21.4
+pandas==1.3.4
+scikit-learn==1.0.1
+
+# Computer vision & image handling
+opencv-contrib-python==4.5.4.60
+Pillow==8.4.0
+
+# Visualisation
+matplotlib==3.5.0
+
+# Notebook
+notebook==6.4.8
