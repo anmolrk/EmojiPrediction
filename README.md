@@ -72,7 +72,7 @@ A webcam is required. The script will open a window showing the live feed.
 
 ## Results
 
-- **Test accuracy:** 76.49% (model.evaluate on the held-out test set)
+- **Test accuracy:** 76.49% (model.evaluate on the test split with the best weights restored; the same split was used for validation, see Limitations)
 - **Validation accuracy at the last epoch:** 75.46%
 - **Training accuracy at final epoch:** ~89.98%
 - **Training stopped at:** epoch 37 (best weights from epoch 30 restored)
